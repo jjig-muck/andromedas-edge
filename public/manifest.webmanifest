@@ -1,0 +1,16 @@
+{
+  "name": "안드로메다의 엣지 (솔로 · 3D 보드게임)",
+  "short_name": "안드로메다 엣지",
+  "description": "보드게임 안드로메다의 엣지 기본판 및 유니티 솔로 모드를 3D 우주 디오라마와 모바일에서 플레이하는 웹 앱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
