@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { TRACK_META } from '../../data/factions';
 import type {
   DevelopmentType,
   HexRegionState,
@@ -8,6 +7,17 @@ import type {
 } from '../../types/game';
 
 const shipMatCache = new Map<string, THREE.MeshStandardMaterial>();
+
+// 눈이 편안한 저채도(뮤트) 성계 타일 · 천체 팔레트
+const MUTED_TRACK_COLORS = {
+  science: '#3d7a5f',
+  industry: '#87603c',
+  commerce: '#8a733b',
+  civilization: '#3f6d8c',
+  supremacy: '#874449',
+  nebula: '#5b4175',
+  alliance: '#39627d',
+} as const;
 
 function getShipMaterial(color: string): THREE.MeshStandardMaterial {
   const existing = shipMatCache.get(color);
@@ -56,25 +66,25 @@ export function createHexTileMesh(
   baseGeo.rotateX(Math.PI * 0.5);
 
   const trackColor = region.planetColor
-    ? TRACK_META[region.planetColor].color
+    ? MUTED_TRACK_COLORS[region.planetColor]
     : region.kind === 'nebula'
-      ? '#7e22ce'
-      : '#0284c7';
+      ? MUTED_TRACK_COLORS.nebula
+      : MUTED_TRACK_COLORS.alliance;
 
   const tileColor = !region.isActive
-    ? '#0b1326'
+    ? '#090d1a'
     : region.kind === 'nebula'
-      ? '#21103b'
+      ? '#171127'
       : region.kind === 'alliance_base'
-        ? '#0d253d'
-        : '#111b31';
+        ? '#0d1929'
+        : '#0f1626';
 
   const baseMat = new THREE.MeshStandardMaterial({
     color: tileColor,
     emissive: trackColor,
-    emissiveIntensity: region.isActive ? 0.12 : 0.03,
-    roughness: 0.55,
-    metalness: 0.35,
+    emissiveIntensity: region.isActive ? 0.04 : 0.01,
+    roughness: 0.72,
+    metalness: 0.22,
     transparent: !region.isActive,
     opacity: region.isActive ? 1 : 0.38,
   });
@@ -84,7 +94,7 @@ export function createHexTileMesh(
   baseMesh.receiveShadow = true;
   group.add(baseMesh);
 
-  // 발광 헥스 테두리 라인
+  // 차분한 헥스 테두리 라인
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= 6; i++) {
     const angle = (Math.PI / 180) * (60 * (i % 6) - 30);
@@ -98,9 +108,9 @@ export function createHexTileMesh(
   }
   const edgeGeo = new THREE.BufferGeometry().setFromPoints(pts);
   const edgeMat = new THREE.LineBasicMaterial({
-    color: region.isActive ? trackColor : '#334155',
+    color: region.isActive ? trackColor : '#273449',
     transparent: true,
-    opacity: region.isActive ? 0.72 : 0.32,
+    opacity: region.isActive ? 0.45 : 0.24,
   });
   group.add(markDynamic(new THREE.Line(edgeGeo, edgeMat)));
 
@@ -112,9 +122,9 @@ export function createHexTileMesh(
     const pMat = new THREE.MeshStandardMaterial({
       color: trackColor,
       emissive: trackColor,
-      emissiveIntensity: 0.25,
-      roughness: 0.45,
-      metalness: 0.18,
+      emissiveIntensity: 0.12,
+      roughness: 0.62,
+      metalness: 0.14,
     });
     const planet = markDynamic(new THREE.Mesh(pGeo, pMat));
     planet.position.set(-0.42, 0.28, -0.35);
@@ -122,48 +132,48 @@ export function createHexTileMesh(
     group.add(planet);
 
     // 행성 고리
-    const ringGeo = new THREE.TorusGeometry(0.52, 0.024, 8, 28);
+    const ringGeo = new THREE.TorusGeometry(0.52, 0.022, 8, 28);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: '#e2e8f0',
+      color: '#cbd5e1',
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.3,
     });
     const ring = markDynamic(new THREE.Mesh(ringGeo, ringMat));
     ring.position.copy(planet.position);
     ring.rotation.set(Math.PI * 0.36, 0.2, 0.15);
     group.add(ring);
 
-    // 위성 구슬 (미점유면 금빛, 점유됐으면 회색/흐림)
+    // 위성 구슬 (미점유면 은은한 금빛, 점유됐으면 회색)
     if (region.moonResource) {
       const mGeo = new THREE.SphereGeometry(0.11, 12, 10);
       const mMat = new THREE.MeshStandardMaterial({
-        color: region.moonClaimedBy ? '#475569' : '#fde047',
-        emissive: region.moonClaimedBy ? '#1e293b' : '#f59e0b',
-        emissiveIntensity: region.moonClaimedBy ? 0.1 : 0.55,
+        color: region.moonClaimedBy ? '#475569' : '#d4b86a',
+        emissive: region.moonClaimedBy ? '#1e293b' : '#9a7b35',
+        emissiveIntensity: region.moonClaimedBy ? 0.08 : 0.28,
       });
       const moon = markDynamic(new THREE.Mesh(mGeo, mMat));
       moon.position.set(0.02, 0.45, -0.58);
       group.add(moon);
     }
   } else if (region.kind === 'alliance_base') {
-    const hubGeo = new THREE.TorusGeometry(0.34, 0.055, 10, 24);
+    const hubGeo = new THREE.TorusGeometry(0.34, 0.052, 10, 24);
     hubGeo.rotateX(Math.PI * 0.5);
     const hubMat = new THREE.MeshStandardMaterial({
-      color: '#38bdf8',
-      emissive: '#0284c7',
-      emissiveIntensity: 0.45,
-      metalness: 0.65,
-      roughness: 0.25,
+      color: '#4c82a8',
+      emissive: '#274d68',
+      emissiveIntensity: 0.2,
+      metalness: 0.55,
+      roughness: 0.35,
     });
     const hub = markDynamic(new THREE.Mesh(hubGeo, hubMat));
     hub.position.set(-0.35, 0.26, -0.38);
     group.add(hub);
 
-    const coreGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const coreGeo = new THREE.OctahedronGeometry(0.15, 0);
     const coreMat = new THREE.MeshStandardMaterial({
-      color: '#fde047',
-      emissive: '#eab308',
-      emissiveIntensity: 0.6,
+      color: '#cbb16b',
+      emissive: '#8f7535',
+      emissiveIntensity: 0.28,
     });
     const core = markDynamic(new THREE.Mesh(coreGeo, coreMat));
     core.position.set(-0.35, 0.34, -0.38);
@@ -172,9 +182,9 @@ export function createHexTileMesh(
     for (let i = 0; i < 4; i++) {
       const nGeo = new THREE.SphereGeometry(0.24 + (i % 2) * 0.08, 12, 10);
       const nMat = new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? '#a855f7' : '#ec4899',
+        color: i % 2 === 0 ? '#7c4da8' : '#9c4c83',
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.16,
         depthWrite: false,
       });
       const puff = markDynamic(new THREE.Mesh(nGeo, nMat));
@@ -480,22 +490,22 @@ export function createRegionLabelSprite(opts: {
     roundRect(ctx, 18, 10, canvas.width - 36, canvas.height - 20, 20);
     ctx.fill();
 
-    ctx.lineWidth = opts.isReachable || opts.isSelected ? 5 : 2.5;
+    ctx.lineWidth = opts.isReachable || opts.isSelected ? 3 : 2;
     ctx.strokeStyle = opts.isReachable
-      ? '#facc15'
+      ? '#bfa76a'
       : opts.isSelected
-        ? '#38bdf8'
+        ? '#60a5fa'
         : opts.accentColor;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '800 25px "Pretendard", "Noto Sans KR", sans-serif';
-    ctx.fillStyle = opts.isDimmed ? '#94a3b8' : '#f8fafc';
+    ctx.fillStyle = opts.isDimmed ? '#94a3b8' : '#f1f5f9';
     ctx.fillText(opts.title, canvas.width / 2, 39, canvas.width - 56);
 
     ctx.font = '700 18px "Pretendard", "Noto Sans KR", sans-serif';
-    ctx.fillStyle = opts.isReachable ? '#fde047' : '#cbd5e1';
+    ctx.fillStyle = opts.isReachable ? '#d6c28b' : '#cbd5e1';
     ctx.fillText(opts.subtitle, canvas.width / 2, 71, canvas.width - 56);
   }
 

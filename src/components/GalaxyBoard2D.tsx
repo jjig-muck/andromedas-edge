@@ -20,6 +20,16 @@ const VB_Y = -470;
 const VB_W = 1120;
 const VB_H = 940;
 
+const MUTED_2D_COLORS = {
+  science: '#3d7a5f',
+  industry: '#87603c',
+  commerce: '#8a733b',
+  civilization: '#3f6d8c',
+  supremacy: '#874449',
+  nebula: '#5b4175',
+  alliance: '#39627d',
+} as const;
+
 function hexPolygonPoints(cx: number, cy: number, r: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 6; i++) {
@@ -66,27 +76,27 @@ export const GalaxyBoard2D: React.FC<GalaxyBoard2DProps> = ({
             const isSelected = selectedRegionId === reg.id;
             const isAdj = adjIds.includes(reg.id);
             const trackColor = reg.planetColor
-              ? TRACK_META[reg.planetColor].color
+              ? MUTED_2D_COLORS[reg.planetColor]
               : reg.kind === 'nebula'
-                ? '#a855f7'
-                : '#38bdf8';
+                ? MUTED_2D_COLORS.nebula
+                : MUTED_2D_COLORS.alliance;
 
             const fill = !reg.isActive
-              ? 'rgba(9, 15, 30, 0.45)'
+              ? 'rgba(9, 13, 24, 0.5)'
               : reg.kind === 'nebula'
-                ? 'rgba(59, 7, 100, 0.56)'
+                ? 'rgba(32, 20, 54, 0.72)'
                 : reg.kind === 'alliance_base'
-                  ? 'rgba(12, 42, 72, 0.72)'
-                  : 'rgba(15, 23, 42, 0.78)';
+                  ? 'rgba(13, 26, 44, 0.86)'
+                  : 'rgba(15, 22, 38, 0.88)';
 
             const stroke = !reg.isActive
-              ? 'rgba(71, 85, 105, 0.35)'
+              ? 'rgba(71, 85, 105, 0.3)'
               : isReachable
-                ? '#facc15'
+                ? '#bfa76a'
                 : isSelected
-                  ? '#38bdf8'
+                  ? '#60a5fa'
                   : isAdj
-                    ? '#fbbf24'
+                    ? '#d6c28b'
                     : trackColor;
 
             return (
@@ -95,7 +105,7 @@ export const GalaxyBoard2D: React.FC<GalaxyBoard2DProps> = ({
                 points={hexPolygonPoints(x, y, HEX_R - 4)}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={isReachable || isSelected ? 5.5 : 2.5}
+                strokeWidth={isSelected ? 3.6 : isReachable ? 2.6 : 2.0}
                 strokeDasharray={!reg.isActive ? '8 6' : isAdj ? '9 5' : undefined}
               />
             );
@@ -114,10 +124,10 @@ export const GalaxyBoard2D: React.FC<GalaxyBoard2DProps> = ({
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke="#fde047"
-                  strokeWidth="3.5"
+                  stroke="#d6c28b"
+                  strokeWidth="3"
                   strokeDasharray="10 7"
-                  opacity="0.82"
+                  opacity="0.65"
                 />
               );
             })}

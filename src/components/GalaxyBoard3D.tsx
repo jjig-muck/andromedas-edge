@@ -124,7 +124,7 @@ export const GalaxyBoard3D: React.FC<GalaxyBoard3DProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.04;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -151,20 +151,20 @@ export const GalaxyBoard3D: React.FC<GalaxyBoard3DProps> = ({
     controls.rotateSpeed = 0.72;
     controls.update();
 
-    // 심우주 성운 조명
-    scene.add(new THREE.HemisphereLight('#93c5fd', '#0f172a', 0.95));
+    // 심우주 성운 조명 (부드러운 뮤트 톤)
+    scene.add(new THREE.HemisphereLight('#93c5fd', '#0f172a', 0.88));
 
-    const dirLight = new THREE.DirectionalLight('#f8fafc', 1.4);
+    const dirLight = new THREE.DirectionalLight('#f1f5f9', 1.15);
     dirLight.position.set(8, 14, 9);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     scene.add(dirLight);
 
-    const purpleNebula = new THREE.PointLight('#a855f7', 18, 28, 1.4);
+    const purpleNebula = new THREE.PointLight('#8b5cf6', 11, 28, 1.4);
     purpleNebula.position.set(-7, 4, -5);
     scene.add(purpleNebula);
 
-    const cyanNebula = new THREE.PointLight('#38bdf8', 16, 28, 1.4);
+    const cyanNebula = new THREE.PointLight('#38bdf8', 10, 28, 1.4);
     cyanNebula.position.set(7, 4, 5);
     scene.add(cyanNebula);
 
@@ -298,13 +298,13 @@ export const GalaxyBoard3D: React.FC<GalaxyBoard3DProps> = ({
           }
         }
 
-        const pulse = 0.5 + 0.5 * Math.sin(totalTime * 4.2);
+        const pulse = 0.5 + 0.5 * Math.sin(totalTime * 3.4);
         for (const r of refs.pulsingRings) {
           const mat = r.mesh.material;
           if (mat instanceof THREE.MeshBasicMaterial) {
-            mat.opacity = r.baseOpacity * (0.52 + 0.48 * pulse);
+            mat.opacity = r.baseOpacity * (0.68 + 0.32 * pulse);
           }
-          const s = 0.96 + 0.06 * pulse;
+          const s = 0.985 + 0.025 * pulse;
           r.mesh.scale.set(s, s, 1);
         }
 
@@ -403,35 +403,39 @@ export const GalaxyBoard3D: React.FC<GalaxyBoard3DProps> = ({
         refs.hitMeshes.push(hitMesh);
       }
 
-      // 선택/출격 가능 하이라이트 링
+      // 선택/출격 가능 하이라이트 링 (과한 발광 없이 은은하고 얇게 표시)
       let ringColor: string | null = null;
+      let ringOpacity = 0.34;
       let shouldPulse = false;
       if (hasReachableMode && isReachable) {
-        ringColor = '#facc15';
+        ringColor = '#c4ad70';
+        ringOpacity = 0.34;
         shouldPulse = true;
       } else if (isSelected) {
-        ringColor = '#38bdf8';
+        ringColor = '#60a5fa';
+        ringOpacity = 0.78;
       } else if (isHovered && reg.isActive) {
-        ringColor = '#f8fafc';
+        ringColor = '#cbd5e1';
+        ringOpacity = 0.55;
       }
 
       if (ringColor) {
-        const ringGeo = new THREE.RingGeometry(1.02, 1.18, 6);
+        const ringGeo = new THREE.RingGeometry(1.17, 1.24, 6);
         ringGeo.rotateX(-Math.PI * 0.5);
         ringGeo.rotateY(Math.PI / 6);
         const ringMat = new THREE.MeshBasicMaterial({
           color: ringColor,
           transparent: true,
-          opacity: 0.88,
+          opacity: ringOpacity,
           side: THREE.DoubleSide,
           depthWrite: false,
         });
         const rMesh = new THREE.Mesh(ringGeo, ringMat);
-        rMesh.position.y = 0.07;
+        rMesh.position.y = 0.065;
         rMesh.userData.disposeDynamic = true;
         regGroup.add(rMesh);
         if (shouldPulse) {
-          refs.pulsingRings.push({ mesh: rMesh, baseOpacity: 0.88 });
+          refs.pulsingRings.push({ mesh: rMesh, baseOpacity: ringOpacity });
         }
       }
 
